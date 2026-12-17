@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI Lab Studio by Rahab Asif: interactive demonstrations of search, route planning, rule-based reasoning, neural networks and game AI.">
+<title>AI Lab Studio | Interactive Artificial Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent1:#ff4fa3;--accent2:#00d4ff;--accent3:#ffd43b;--accent4:#7cff6b;
+  --gold:#d4af37;--gold2:#f3d77a;
+  --bg:#050505;--card:#0f0f0f;--card2:#151310;--text:#f4f1e8;--muted:#b9b29a;
+  --border:rgba(212,175,55,.18);--nav:rgba(5,5,5,.82);
+}
+[data-theme="light"]{
+  --bg:#f8f5ec;--card:#ffffff;--card2:#fbf8f0;--text:#17140c;--muted:#5d5640;
+  --border:rgba(160,120,20,.22);--nav:rgba(248,245,236,.9);--gold:#a67c12;--gold2:#c9a02a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:Poppins,system-ui,sans-serif;color:var(--text);overflow-x:hidden;
+  background:radial-gradient(circle at 85% 8%,rgba(255,79,163,.10),transparent 38%),
+             radial-gradient(circle at 5% 60%,rgba(0,212,255,.08),transparent 35%),
+             radial-gradient(circle at 50% 100%,rgba(255,212,59,.06),transparent 40%),var(--bg);
+  min-height:100vh;transition:background .4s,color .4s;
+}
+#bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+
+/* NAVIGATION */
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 6%;background:var(--nav);backdrop-filter:blur(12px);z-index:20;border-bottom:1px solid var(--border)}
+nav .brand{display:flex;align-items:center;gap:9px;text-decoration:none;flex:0 0 auto;white-space:nowrap}
+.brand-mark{width:28px;height:28px;display:block}
+.brand-name{font-weight:700;font-size:1.05rem;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav ul{display:flex;gap:clamp(12px,1.8vw,24px);list-style:none;align-items:center;white-space:nowrap;flex:1;justify-content:center;min-width:0}
+nav a{color:var(--text);text-decoration:none;font-weight:500;font-size:clamp(12px,.95vw,14px);transition:color .3s}
+nav a:hover{color:var(--gold2)}
+nav a[aria-current="page"]{color:var(--gold2);text-decoration:underline;text-underline-offset:6px}
+#themeBtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:30px;padding:7px 14px;cursor:pointer;font-weight:600;font-family:inherit;background:linear-gradient(135deg,rgba(255,212,59,.10),rgba(0,212,255,.08));color:var(--text);font-size:13px;transition:transform .2s,border-color .2s;flex:0 0 auto;white-space:nowrap}
+#themeBtn .theme-icon{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;font-size:15px;line-height:1;background:linear-gradient(135deg,#ff4fa3,#ffd43b 55%,#00d4ff);box-shadow:0 0 12px rgba(255,212,59,.28)}
+#themeBtn:hover{transform:scale(1.05);border-color:var(--gold)}
+.menu-btn{display:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:7px 12px;font-size:18px;cursor:pointer}
+
+/* TYPOGRAPHY */
+section{min-height:100vh;padding:120px 6% 70px}
+h1{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:700;line-height:1.18;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,2.4vw,1.85rem);font-weight:700;margin-bottom:10px;color:var(--gold2)}
+h3{font-size:1.05rem;font-weight:600;margin-bottom:8px;color:var(--text)}
+p{color:var(--muted);line-height:1.7;font-size:.95rem}
+.lead{font-size:1rem;max-width:760px;margin-top:12px}
+.grad-text{background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:.72rem;font-weight:600;letter-spacing:.18em}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--gold2);box-shadow:0 0 12px var(--gold2)}
+.kicker{display:block;color:var(--gold);font-size:.7rem;font-weight:600;letter-spacing:.16em;margin-bottom:6px}
+
+/* COMMON COMPONENTS */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:rgba(212,175,55,.45);box-shadow:0 14px 34px rgba(212,175,55,.10)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:10px 18px;font-weight:600;font-size:.88rem;cursor:pointer;color:#0b0b0b;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:transform .2s,filter .2s;font-family:inherit;text-decoration:none}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.alt:hover{border-color:var(--gold)}
+.btn.multi{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff}
+select,input,textarea{font-family:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;font-weight:500;font-size:.88rem}
+.stats span{background:var(--card);border:1px solid var(--border);padding:7px 13px;border-radius:10px}
+canvas.lab{background:var(--card);border-radius:16px;border:1px solid var(--border);max-width:100%;height:auto;display:block}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:none}
+.lab-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.lab-controls label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12.5px;font-weight:500}
+.lab-controls input{min-width:90px;width:110px}
+.lab-output{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:14px;color:var(--text);overflow-wrap:anywhere;font-size:.9rem;line-height:1.7}
+.nn-value{font-variant-numeric:tabular-nums;color:var(--gold2);font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;font-size:14px;vertical-align:top}
+th{color:var(--gold2);font-weight:600}
+.bar{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--accent1),var(--accent2));transition:width 1s ease;margin:4px 0;min-width:4px}
+.bar.green{background:linear-gradient(90deg,var(--accent4),var(--accent2))}
+.trace{font-family:monospace;font-size:13px;background:var(--card2);border-radius:12px;padding:12px;border:1px solid var(--border);min-height:90px;color:var(--muted);max-height:260px;overflow:auto;margin-top:10px}
+.trace div{animation:slideIn .5s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.fact{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14.5px;color:var(--text)}
+.fact input{width:17px;height:17px;accent-color:var(--gold)}
+.tag{display:inline-block;padding:6px 12px;border-radius:18px;margin:4px 6px 4px 0;font-weight:600;font-size:13px;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#0b0b0b}
+.sec-alt{background:linear-gradient(135deg,rgba(212,175,55,.04),rgba(212,175,55,.01))}
+.social a{display:inline-block;margin:6px 14px 6px 0;color:var(--gold2);font-weight:500;text-decoration:none}
+.social a:hover{color:var(--accent2)}
+form input,form textarea{width:100%;margin-bottom:12px}
+label{font-size:.9rem;color:var(--muted)}
+footer{text-align:center;padding:28px;color:var(--muted);border-top:1px solid var(--border);font-size:.85rem}
+.form-message{min-height:22px;margin-top:8px;font-size:14px;font-weight:500}
+.form-message.error{color:#ff7b91}.form-message.success{color:var(--accent4)}
+.sim-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:12px 18px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff4fa3,#ffd43b,#00d4ff,#7cff6b,#ff4fa3);background-size:300% 100%;color:#0b0b0b;font:700 .9rem Poppins,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(255,79,163,.25);animation:btnFlow 5s linear infinite;transition:transform .2s,box-shadow .2s}
+.sim-action:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 26px rgba(0,212,255,.35)}
+@keyframes btnFlow{to{background-position:300% 0}}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+/* PAGES */
+.page-view{display:none;min-height:calc(100vh - 130px);padding-top:120px;padding-bottom:65px;animation:pageIn .3s ease both}
+.page-view.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;min-height:calc(100vh - 150px)}
+.hero-title{max-width:700px;letter-spacing:-.01em}
+.hero-statement{font-size:clamp(1rem,1.6vw,1.25rem);font-weight:500;line-height:1.5;margin-top:16px;color:var(--text);max-width:640px}
+.hero-proof{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.85rem;font-weight:500}
+.hero-proof b{color:var(--gold2);font-size:1rem}
+.hero-proof i{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:center}
+#sphere{width:100%;max-width:440px;height:auto;aspect-ratio:1/1;display:block}
+.rotator{margin-top:14px;color:var(--gold2);font-weight:500;font-size:1rem;min-height:1.6em}
+
+/* MODULE CARDS (home) */
+.hero-icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:40px}
+.mod-card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:transform .3s,border-color .3s}
+.mod-card:hover{transform:translateY(-4px);border-color:var(--accent2)}
+.mod-card b{font-size:.98rem;font-weight:600}
+.mod-card span{color:var(--muted);font-size:.82rem}
+.mod-card .mod-tag{margin-top:auto;color:var(--gold2);font-size:.78rem;font-weight:600;padding-top:10px}
+
+/* COURSE */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:26px}
+.course-grid .card h3{color:var(--gold2)}
+.course-grid .card p{font-size:.88rem}
+.course-note{margin-top:14px;font-size:.88rem}
+
+/* LABS */
+.module-section{margin-top:56px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px}
+.module-tile{display:flex;flex-direction:column;gap:8px;min-height:170px;padding:20px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:16px;transition:transform .25s,border-color .25s}
+.module-tile:hover{transform:translateY(-4px);border-color:var(--gold)}
+.module-tile .tile-art{width:96px;height:96px;display:block;margin-bottom:4px}
+.module-tile strong{font-size:.98rem;font-weight:600}
+.module-tile span:not(.module-action){color:var(--muted);font-size:.84rem;line-height:1.55}
+.module-tile .module-action{margin-top:auto;align-self:flex-start;padding:10px 16px;border-radius:10px;background:linear-gradient(90deg,#ff4fa3,#00d4ff);color:#fff;font-size:.88rem;font-weight:700;box-shadow:0 6px 16px rgba(0,212,255,.2);transition:transform .2s}
+.module-tile:hover .module-action{transform:translateX(4px)}
+
+.thinking-strip{margin-top:28px;display:grid;grid-template-columns:minmax(220px,.8fr) 1.6fr;gap:24px;align-items:center}
+.thinking-copy h3{font-size:1.1rem;color:var(--text);margin:6px 0}
+.thinking-flow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flow-node{min-width:74px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.flow-symbol{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;color:var(--gold2);border:1px solid var(--border);background:var(--card2)}
+.flow-node b{font-size:.8rem;font-weight:600}
+.flow-node small{font-size:.68rem;color:var(--muted)}
+.flow-link{height:1px;flex:1;min-width:12px;background:linear-gradient(90deg,var(--gold),var(--accent2));opacity:.6}
+
+
+/* TIC-TAC-TOE BOARD */
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:clamp(240px,32vw,330px);max-width:100%;padding:12px;border:1px solid var(--border);border-radius:18px;background:var(--card2);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:700 clamp(2.2rem,6vw,3.4rem) Poppins,sans-serif;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.cell:not(:disabled):hover{transform:translateY(-2px);border-color:var(--accent2);background:var(--card2);box-shadow:0 6px 18px rgba(0,212,255,.12)}
+.cell.x{color:#ff4fa3;text-shadow:0 0 18px rgba(255,79,163,.22)}
+.cell.o{color:#00bfe8;text-shadow:0 0 18px rgba(0,212,255,.22)}
+.cell:disabled{cursor:default;opacity:1}
+@media(max-width:700px){#games .grid{grid-template-columns:1fr!important}.board{width:min(100%,330px)}}
+
+/* NEURAL / LAB VISUALS */
+.neuron-visual{margin:18px 0;padding:16px;background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.neuron-visual svg{width:100%;height:auto;display:block;min-height:130px}
+.neuron-visual .wire path{fill:none;stroke:rgba(212,175,55,.55);stroke-width:2;stroke-dasharray:6 6;animation:wireFlow 5s linear infinite}
+.neuron-node circle{fill:#141414;stroke:var(--accent2);stroke-width:2.2}
+.neuron-node text{fill:var(--text);font:600 15px Poppins,sans-serif;text-anchor:middle}
+.core-node circle{stroke:var(--gold2);fill:rgba(212,175,55,.12);stroke-width:2.6}
+.output-node circle{stroke:var(--accent1);fill:rgba(255,79,163,.12)}
+.diagram-label{fill:var(--muted);font:600 11px Poppins,sans-serif;letter-spacing:1px;text-anchor:middle}
+.training-visual{margin-top:16px;background:var(--card2)}
+.training-flow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.training-flow span{padding:8px 11px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;font-weight:500;color:var(--text)}
+.training-flow b{color:var(--gold2)}
+.training-visual p{font-size:.85rem;margin-top:10px}
+@keyframes wireFlow{to{stroke-dashoffset:-48}}
+.chart-wrap{height:220px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px}
+.chart-wrap canvas{width:100%;height:100%;display:block}
+.ann-visual{width:100%;height:auto;min-height:280px;background:var(--card2);border:1px solid var(--border);border-radius:14px}
+.ann-edge{stroke:rgba(212,175,55,.35);stroke-width:2}.ann-edge.signal{stroke:var(--accent3);stroke-width:4}
+.ann-neuron circle{fill:#141414;stroke:var(--accent2);stroke-width:2.2}
+.ann-neuron text{fill:var(--text);font:600 12px Poppins,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.ann-neuron.fired circle{fill:rgba(255,79,163,.25);stroke:var(--accent1);stroke-width:3.5}
+
+/* GRAPH LAB */
+.graph-lab{margin-top:26px;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.graph-stage{width:100%;height:auto;min-height:260px;display:block;background:var(--card2);border-radius:12px;margin-top:14px}
+.graph-edge{stroke:rgba(212,175,55,.35);stroke-width:3}.graph-edge.active{stroke:var(--accent4);stroke-width:5}
+.graph-node circle{fill:#141414;stroke:var(--accent2);stroke-width:2.6;transition:fill .25s,stroke .25s}
+.graph-node text{fill:var(--text);font:600 14px Poppins,sans-serif;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.graph-node.visited circle{fill:rgba(0,212,255,.25)}.graph-node.current circle{fill:rgba(255,79,163,.3);stroke:var(--accent1);stroke-width:4.5}.graph-node.goal circle{stroke:var(--gold2)}
+.graph-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.graph-readout div{padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--card2);font-size:.8rem;color:var(--muted)}
+.graph-readout b{display:block;color:var(--gold2);font-size:.95rem;margin-top:3px}
+
+/* ABOUT / CONTACT */
+.contact-stack{display:flex;flex-direction:column;gap:18px;max-width:850px;margin-top:24px}
+.contact-address{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.home-bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:50px}
+.home-bottom .card{height:100%}
+
+/* RESPONSIVE */
+@media(max-width:1050px){nav{padding-left:3%;padding-right:3%;gap:8px}nav ul{gap:11px}}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-visual{order:-1}
+  #sphere{max-width:320px}
+  .thinking-strip{grid-template-columns:1fr}
+  .home-bottom{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+  nav ul{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav);padding:14px 5%;border-bottom:1px solid var(--border);flex-direction:column;align-items:flex-start;gap:14px;max-height:70vh;overflow:auto}
+  nav ul.open{display:flex}
+  .menu-btn{display:block;margin-left:auto}
+  nav{flex-wrap:wrap}
+  section{padding:110px 5% 60px}
+  .page-view{padding-top:105px}
+  .module-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
+@media(max-width:700px){
+  .graph-lab{padding:14px}
+  .graph-stage{min-height:200px}
+  .sim-action{width:100%}
+  .thinking-flow{gap:4px}
+  .flow-node{min-width:58px}
+  .flow-node small{font-size:.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav aria-label="Main navigation">
+  <a class="brand" href="#/home" aria-label="AI Lab Studio home">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 32 11 32 27 20 35 8 27 8 11Z" fill="none" stroke="#d4af37" stroke-width="1.8"/><circle cx="20" cy="20" r="4" fill="#f3d77a"/><circle cx="9" cy="11" r="3" fill="#ff4fa3"/><circle cx="31" cy="11" r="3" fill="#00d4ff"/><circle cx="9" cy="28" r="3" fill="#00d4ff"/><circle cx="31" cy="28" r="3" fill="#7cff6b"/></svg>
+    <span class="brand-name">AI Lab Studio</span>
+  </a>
+  <button id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation">☰</button>
+  <ul id="mainNav">
+    <li><a href="#/home">Home</a></li>
+    <li><a href="#/course">Course</a></li>
+    <li><a href="#/labs">Labs</a></li>
+    <li><a href="#/how">How It Works</a></li>
+    <li><a href="#/about">About</a></li>
+    <li><a href="#/contact">Contact</a></li>
+  </ul>
+  <button id="themeBtn" aria-label="Switch theme"><span class="theme-icon" aria-hidden="true">☀️</span><span id="themeLabel">Light</span></button>
+</nav>
+
+<!-- HOME: hero, course content, labs and the main entry points -->
+<section id="home" data-page="home" class="page-view active">
+  <div class="hero">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> INTERACTIVE ARTIFICIAL INTELLIGENCE</p>
+      <h1 class="hero-title" style="margin-top:14px">Welcome to <span class="grad-text">AI Lab Studio</span></h1>
+      <p class="hero-statement">From algorithms to intelligence, <span class="grad-text">see AI in action.</span></p>
+      <p class="rotator" id="heroRotator">Explore. Experiment. Understand.</p>
+      <p class="lead">Step inside interactive AI laboratories. Watch algorithms search, systems reason, games make decisions and neural networks learn, one visible step at a time.</p>
+      <div class="hero-proof"><span><b>10</b> interactive modules</span><i></i><span>Live simulations</span><i></i><span>Visual explanations</span></div>
+      <div class="hero-cta">
+        <a class="btn" href="#/course">Course Content</a>
+        <a class="btn alt" href="#/labs">Explore Labs</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <canvas id="sphere" aria-label="Animated 3D sphere with the text AI LAB" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="hero-icons">
+    <a class="mod-card reveal show" href="#/search"><b>Search Visualizer</b><span>BFS, DFS and A* on a live maze</span><span class="mod-tag">Open module →</span></a>
+    <a class="mod-card reveal show" href="#/route"><b>Campus Route Planner</b><span>A* versus Dijkstra on a campus map</span><span class="mod-tag">Open module →</span></a>
+    <a class="mod-card reveal show" href="#/expert"><b>Expert System</b><span>Rules and forward-chaining inference</span><span class="mod-tag">Open module →</span></a>
+    <a class="mod-card reveal show" href="#/games"><b>Game Studio</b><span>Minimax and alpha-beta pruning</span><span class="mod-tag">Open module →</span></a>
+  </div>
+
+  <div class="module-section" id="how-it-works">
+    <span class="kicker">HOW IT WORKS</span>
+    <h2>How the algorithms work</h2>
+    <p class="lead">Press any Run button to watch the algorithm work on a live graph.</p>
+    <div class="grid">
+      <div class="card"><h3>BFS</h3><p>Uses a queue (first in, first out). It expands nearby nodes level by level. On an unweighted graph, BFS finds a shortest path.</p><button class="sim-action" data-graph-alg="BFS">▶ Run BFS simulation</button></div>
+      <div class="card"><h3>DFS</h3><p>Uses a stack (last in, first out). It follows a branch deeply before backtracking. Its path is not necessarily the shortest.</p><button class="sim-action" data-graph-alg="DFS">▶ Run DFS simulation</button></div>
+      <div class="card"><h3>A*</h3><p>Chooses the node with the lowest f(n) = g(n) + h(n), combining the cost so far and an estimate to the goal.</p><button class="sim-action" data-graph-alg="A*">▶ Run A* simulation</button></div>
+      <div class="card"><h3>Route planner</h3><p>Applies informed search to a weighted graph. Compare A* and Dijkstra on the campus route map.</p><a class="sim-action" href="#/route">Open route simulation</a></div>
+      <div class="card"><h3>Expert system</h3><p>Forward chaining repeatedly applies IF–THEN rules to known facts and displays each new conclusion.</p><a class="sim-action" href="#/expert">Run expert system</a></div>
+      <div class="card"><h3>Minimax &amp; alpha-beta</h3><p>Minimax evaluates possible game outcomes. Alpha-beta pruning avoids branches that cannot change the final decision.</p><a class="sim-action" href="#/games">Play the AI game</a></div>
+    </div>
+    <div class="graph-lab" id="graphLab">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> LIVE GRAPH EXPLORER</span>
+      <h3 style="font-size:1.2rem;margin-top:8px">Watch the search frontier move through a graph</h3>
+      <p>Choose an algorithm, then run the traversal. The graph highlights the current node, explored nodes and final route. Use Step to inspect the algorithm one node at a time.</p>
+      <div class="row">
+        <label>Algorithm <select id="graphAlg"><option>BFS</option><option>DFS</option><option>A*</option></select></label>
+        <button class="sim-action" id="graphRun">▶ Run simulation</button>
+        <button class="btn alt" id="graphStep">Step forward</button>
+        <button class="btn alt" id="graphReset">Reset graph</button>
+      </div>
+      <svg id="graphStage" class="graph-stage" viewBox="0 0 720 300" role="img" aria-label="Interactive graph showing search traversal"></svg>
+      <div class="graph-readout"><div>Current node<b id="graphCurrent">—</b></div><div>Nodes explored<b id="graphCount">0</b></div><div>Traversal order<b id="graphOrder">Not started</b></div><div>Final path<b id="graphPath">—</b></div></div>
+      <p id="graphExplain" class="lab-output" aria-live="polite">Press Run simulation to watch the algorithm explore this graph.</p>
+    </div>
+  </div>
+
+  <div class="module-section" id="course-content">
+    <span class="kicker">COURSE CONTENT</span>
+    <h2>What this studio covers</h2>
+    <p class="lead">The core AI concepts demonstrated in this website, and where each one appears in the labs.</p>
+    <div class="course-grid">
+      <div class="card reveal"><h3>1. Intelligent Agents &amp; PEAS</h3><p>An agent perceives its environment and acts on it. PEAS describes the Performance measure, Environment, Actuators and Sensors of a task.</p></div>
+      <div class="card reveal"><h3>2. Problem Formulation</h3><p>A search problem needs an initial state, actions, a transition model, a goal test and a path cost. Modules 1 and 2 are built this way.</p></div>
+      <div class="card reveal"><h3>3. Uninformed Search: BFS &amp; DFS</h3><p>Breadth-first search explores level by level and finds shortest paths in unit-cost grids. Depth-first search goes deep first and uses less memory.</p></div>
+      <div class="card reveal"><h3>4. Informed Search: A*</h3><p>A* uses f(n) = g(n) + h(n), the cost so far plus a heuristic estimate. With an admissible heuristic it stays optimal while expanding fewer nodes.</p></div>
+      <div class="card reveal"><h3>5. Adversarial Search</h3><p>Minimax assumes both players play optimally. Alpha-beta pruning skips branches that cannot change the decision, giving the same answer with fewer nodes.</p></div>
+      <div class="card reveal"><h3>6. Propositional Logic &amp; Knowledge Representation</h3><p>Facts and if-then rules represent knowledge. Forward chaining applies rules to known facts until no new conclusion can be drawn.</p></div>
+      <div class="card reveal"><h3>7. Mathematical Foundations</h3><p>Weighted sums, vectors, dot products, matrices, bias, functions and loss provide the mathematical language for AI models.</p></div>
+      <div class="card reveal"><h3>8. Artificial Neurons &amp; Perceptrons</h3><p>Inspect inputs x, weights w, bias b, the weighted sum z and the activation output. Compare sigmoid, ReLU, tanh, step and linear functions.</p></div>
+      <div class="card reveal"><h3>9. Neural Networks &amp; Learning</h3><p>Dense layers, forward propagation, backpropagation, chain-rule gradients, gradient descent and training-loss evaluation.</p></div>
+    </div>
+    <p class="course-note"><a class="sim-action" href="#/how" style="margin-top:0">Open the How It Works page and graph explorer →</a></p>
+  </div>
+
+  <div class="module-section" id="labs">
+    <span class="kicker">LABS</span>
+    <h2>Explore the AI Labs</h2>
+    <p class="lead">Choose a module to open its dedicated interactive workspace.</p>
+    <div class="module-grid">
+      <a class="module-tile" href="#/search"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="8" width="56" height="56" rx="8" fill="none" stroke="#00d4ff" stroke-width="2"/><rect x="16" y="16" width="12" height="12" fill="#ff4fa3"/><rect x="44" y="44" width="12" height="12" fill="#ffd43b"/><rect x="30" y="30" width="12" height="12" fill="#7cff6b" opacity=".8"/></svg><strong>Search Visualizer</strong><span>Watch BFS, DFS and A* search a maze.</span><span class="module-action">Open module →</span></a>
+      <a class="module-tile" href="#/route"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><path d="M12 58 C 30 14, 46 60, 60 14" fill="none" stroke="#ffd43b" stroke-width="3" stroke-dasharray="5 5"/><circle cx="12" cy="58" r="6" fill="#ff4fa3"/><circle cx="60" cy="14" r="6" fill="#7cff6b"/></svg><strong>Campus Route Planner</strong><span>Find the shortest walk with A* or Dijkstra.</span><span class="module-action">Open module →</span></a>
+      <a class="module-tile" href="#/expert"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="22" fill="none" stroke="#ff4fa3" stroke-width="5" stroke-dasharray="12 8"/><circle cx="36" cy="36" r="8" fill="#ffd43b"/></svg><strong>Rule-Based Expert System</strong><span>Tick facts and watch rules fire step by step.</span><span class="module-action">Open module →</span></a>
+      <a class="module-tile" href="#/games"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><line x1="28" y1="8" x2="28" y2="64" stroke="#33335c" stroke-width="3"/><line x1="44" y1="8" x2="44" y2="64" stroke="#33335c" stroke-width="3"/><line x1="8" y1="28" x2="64" y2="28" stroke="#33335c" stroke-width="3"/><line x1="8" y1="44" x2="64" y2="44" stroke="#33335c" stroke-width="3"/><path d="M12 12 L24 24 M24 12 L12 24" stroke="#ff4fa3" stroke-width="3"/><circle cx="36" cy="36" r="6" fill="none" stroke="#00d4ff" stroke-width="3"/></svg><strong>Game Studio</strong><span>Play against a Minimax AI with pruning.</span><span class="module-action">Open module →</span></a>
+      <a class="module-tile" href="#/perceptron"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="9" fill="#ffd43b"/><g stroke="#ff4fa3" stroke-width="2"><path d="M14 20 29 32M58 20 43 32M14 52 29 40M58 52 43 40"/></g><circle cx="12" cy="18" r="4" fill="#00d4ff"/><circle cx="60" cy="18" r="4" fill="#00d4ff"/></svg><strong>Perceptron Lab</strong><span>Explore inputs, weights, bias and neuron output.</span><span class="module-action">Explore module →</span></a>
+      <a class="module-tile" href="#/activation"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><path d="M8 55H64M12 9V58" stroke="#b9b29a" opacity=".5"/><path d="M12 50 C22 50 23 48 29 36 S40 13 60 13" fill="none" stroke="#00d4ff" stroke-width="3" stroke-linecap="round"/><path d="M12 42H28Q38 42 38 28V13H60" fill="none" stroke="#ff4fa3" stroke-width="2.5" stroke-dasharray="4 4"/></svg><strong>Activation Functions</strong><span>Compare sigmoid, ReLU, tanh, step and linear.</span><span class="module-action">Experiment →</span></a>
+      <a class="module-tile" href="#/forward"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><g stroke="#00d4ff" stroke-width="1.7" opacity=".7"><path d="M16 19 36 36 56 16M16 53 36 36 57 55"/></g><g fill="#141414" stroke="#00d4ff" stroke-width="2"><circle cx="16" cy="19" r="6"/><circle cx="16" cy="53" r="6"/><circle cx="56" cy="16" r="6"/><circle cx="57" cy="55" r="6"/></g><circle cx="36" cy="36" r="9" fill="#ffd43b"/></svg><strong>Forward Propagation</strong><span>Follow values through the layers of a network.</span><span class="module-action">Run simulation →</span></a>
+      <a class="module-tile" href="#/ann"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><g stroke="#00d4ff" stroke-width="1.5" opacity=".8"><path d="M12 15 34 22 59 13M12 36 34 22M12 57 34 50M34 22 59 35M34 50 59 58M12 36 34 50M12 15 34 50M12 57 34 22"/></g><g fill="#141414" stroke="#00d4ff" stroke-width="2"><circle cx="12" cy="15" r="5"/><circle cx="12" cy="36" r="5"/><circle cx="12" cy="57" r="5"/><circle cx="34" cy="22" r="6"/><circle cx="34" cy="50" r="6"/></g><circle cx="59" cy="13" r="5" fill="#ffd43b"/><circle cx="59" cy="35" r="5" fill="#ff4fa3"/><circle cx="59" cy="58" r="5" fill="#7cff6b"/></svg><strong>Artificial Neural Network Lab</strong><span>Explore layers, neurons, weights and signal flow.</span><span class="module-action">Open ANN lab →</span></a>
+      <a class="module-tile" href="#/training"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><path d="M9 58H64M12 10V58" stroke="#b9b29a" opacity=".5"/><path d="M15 48 27 39 37 43 54 18 62 23" fill="none" stroke="#7cff6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="18" r="4" fill="#ffd43b"/></svg><strong>Backpropagation &amp; Training</strong><span>Train a small network on XOR and watch the loss fall.</span><span class="module-action">Start training →</span></a>
+      <a class="module-tile" href="#/experiments"><svg class="tile-art" viewBox="0 0 72 72" aria-hidden="true"><path d="M27 10h18M32 10v20L17 54q-3 7 5 7h28q8 0 5-7L40 30V10" fill="none" stroke="#00d4ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 48q12-7 26 0l7 10H17Z" fill="#ff4fa3" opacity=".75"/></svg><strong>AI Experiments</strong><span>Compare algorithm behaviour and performance.</span><span class="module-action">View experiments →</span></a>
+    </div>
+
+    <div class="thinking-strip card">
+      <div class="thinking-copy"><span class="kicker">INSIDE AN AI SYSTEM</span><h3>See the thinking behind the result.</h3><p>Every lab reveals a different part of intelligent behaviour, from receiving information to choosing an action or learning from data.</p></div>
+      <div class="thinking-flow" aria-label="AI process: input, process, decision, output">
+        <div class="flow-node"><span class="flow-symbol">⌁</span><b>Input</b><small>Data &amp; facts</small></div><span class="flow-link"></span>
+        <div class="flow-node"><span class="flow-symbol">⠿</span><b>Process</b><small>Search &amp; learn</small></div><span class="flow-link"></span>
+        <div class="flow-node"><span class="flow-symbol">◇</span><b>Decision</b><small>Reason &amp; choose</small></div><span class="flow-link"></span>
+        <div class="flow-node"><span class="flow-symbol">↗</span><b>Output</b><small>Result &amp; action</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-bottom">
+    <div class="card"><h2>About AI Lab Studio</h2><p>AI Lab Studio is an interactive environment for exploring how intelligent systems search, reason, make decisions and learn. Each module turns an AI concept into a practical experiment with visible steps and results.</p><p style="margin-top:14px"><a class="btn" href="#/about">Meet the Creator →</a></p></div>
+    <div class="card"><h2>Get in Touch</h2><p>Have a question, collaboration idea or feedback about the AI labs? Connect with Rahab Asif through the contact page.</p><p style="margin-top:14px"><a class="btn alt" href="#/contact">Contact →</a></p></div>
+  </div>
+</section>
+
+<!-- MODULE 1: SEARCH -->
+<section id="search" data-page="search" class="page-view">
+  <h2>Module 1: Search Visualizer</h2>
+  <p class="lead">A random maze on a 25 × 25 grid. Click any cell to add or remove a wall, then run BFS, DFS or A* and watch the frontier spread. Pink is the start, gold is the goal, cyan shows explored cells, and green is the final path.</p>
+  <div class="row">
+    <select id="alg"><option value="BFS">BFS</option><option value="DFS">DFS</option><option value="A*">A* (Manhattan heuristic)</option></select>
+    <label style="color:var(--muted)">Speed <input id="speed" type="range" min="1" max="40" value="6"></label>
+    <button class="btn" id="runBtn">▶ Run search</button>
+    <button class="btn alt" id="mazeBtn">New maze</button>
+    <button class="btn alt" id="resetBtn">Reset</button>
+  </div>
+  <canvas id="c1" class="lab"></canvas>
+  <div class="stats row">
+    <span id="s1">Nodes expanded: 0</span>
+    <span id="s2">Path length: —</span>
+    <span id="s3">Status: ready</span>
+  </div>
+  <p style="margin-top:12px">Why it matters: BFS guarantees the shortest path on this grid, DFS does not, and A* finds the same shortest path while usually exploring fewer cells.</p>
+</section>
+
+<!-- MODULE 2: ROUTE -->
+<section id="route" data-page="route" class="page-view">
+  <h2>Module 2: Campus Route Planner</h2>
+  <p class="lead">Find the shortest walk between two places on a simplified campus map. Compare A* (straight-line distance as a heuristic) with Dijkstra (no heuristic) and see how many places each one checks.</p>
+  <div class="row">
+    <label>From <select id="rs"></select></label>
+    <label>To <select id="rt"></select></label>
+    <label><select id="ralg"><option value="astar">A* (informed)</option><option value="dijkstra">Dijkstra (uninformed)</option></select></label>
+    <button class="btn" id="routeBtn">Find route</button>
+  </div>
+  <canvas id="c2" class="lab"></canvas>
+  <div class="stats row">
+    <span id="rs1">Places checked: 0</span>
+    <span id="rs2">Route distance: —</span>
+  </div>
+  <p id="rp" style="margin-top:10px;font-weight:500;color:var(--accent4)"></p>
+  <p style="margin-top:8px">Heuristic: the straight-line distance to the destination never overestimates the real road distance, so A* stays optimal.</p>
+</section>
+
+<!-- MODULE 3: EXPERT SYSTEM -->
+<section id="expert" data-page="expert" class="page-view">
+  <h2>Module 3: Rule-Based Expert System</h2>
+  <p class="lead">Tick the facts that describe you. The inference engine uses forward chaining: it applies the rules one by one, adds every new conclusion as a fact, and shows its reasoning trace.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <h3>Known facts</h3>
+      <div id="facts"></div>
+      <h3 style="margin-top:18px">Rules</h3>
+      <div id="rules" style="color:var(--muted);font-size:14px;line-height:1.9"></div>
+    </div>
+    <div class="card">
+      <h3>Reasoning trace</h3>
+      <div id="trace" class="trace"></div>
+      <h3 style="margin-top:18px">Recommendations</h3>
+      <div id="recs"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 4: GAME -->
+<section id="games" data-page="games" class="page-view">
+  <h2>Module 4: Game Studio</h2>
+  <p class="lead">Play Tic-Tac-Toe against an AI that uses Minimax. Turn on alpha-beta pruning to see how many game states the AI checks, while it still plays the same optimal moves.</p>
+  <div class="row">
+    <label>Difficulty <select id="diff"><option value="hard">Hard (Minimax)</option><option value="easy">Easy (random)</option></select></label>
+    <label><input type="checkbox" id="prune" checked> Alpha-beta pruning</label>
+    <button class="btn" id="newGame">New game</button>
+  </div>
+  <div class="grid" style="grid-template-columns:auto 1fr;align-items:start">
+    <div>
+      <div class="board" id="board"></div>
+      <p id="status" style="margin-top:14px;font-weight:500;color:var(--gold2)">Your turn: you are X</p>
+    </div>
+    <div class="card">
+      <h3>AI thinking</h3>
+      <p id="nodes">AI nodes searched: 0</p>
+      <p style="margin-top:12px">Minimax scores each state: the AI wins +10 minus depth, the human wins depth minus 10, and a draw is 0. The AI then picks the move with the best guaranteed score.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 5: PERCEPTRON -->
+<section id="perceptron" data-page="perceptron" class="page-view">
+  <h2>Module 5: Perceptron Laboratory</h2>
+  <p class="lead">Explore a single artificial neuron. Change the inputs, weights, bias and activation to see the weighted sum and output update immediately.</p>
+  <div class="card">
+    <div class="lab-controls">
+      <label>Input x₁ <input id="px1" type="number" step="0.1" value="2"></label>
+      <label>Weight w₁ <input id="pw1" type="number" step="0.1" value="0.5"></label>
+      <label>Input x₂ <input id="px2" type="number" step="0.1" value="3"></label>
+      <label>Weight w₂ <input id="pw2" type="number" step="0.1" value="0.8"></label>
+      <label>Bias b <input id="pb" type="number" step="0.1" value="-1"></label>
+      <label>Activation <select id="pact"><option value="sigmoid">Sigmoid</option><option value="relu">ReLU</option><option value="tanh">Tanh</option><option value="step">Step</option><option value="linear">Linear</option></select></label>
+    </div>
+    <div class="neuron-visual" aria-label="Perceptron diagram"><svg viewBox="0 0 620 150" role="img"><g class="wire"><path d="M90 38 292 75M90 112 292 75M328 75 520 75"/></g><g class="neuron-node"><circle cx="70" cy="38" r="24"/><text x="70" y="43">x₁</text><circle cx="70" cy="112" r="24"/><text x="70" y="117">x₂</text></g><g class="neuron-node core-node"><circle cx="310" cy="75" r="34"/><text x="310" y="81">Σ</text></g><g class="neuron-node output-node"><circle cx="545" cy="75" r="24"/><text x="545" y="81">a</text></g><text class="diagram-label" x="185" y="25">weights + bias</text><text class="diagram-label" x="420" y="48">activation φ(z)</text></svg></div>
+    <div class="lab-output" id="pout" aria-live="polite"></div>
+    <p style="margin-top:12px">Model: z = w₁x₁ + w₂x₂ + b; output a = φ(z). A perceptron is a computational model of a neuron, not a complete deep network.</p>
+  </div>
+</section>
+
+<!-- MODULE 6: ACTIVATION -->
+<section id="activation" data-page="activation" class="page-view">
+  <h2>Module 6: Activation Functions</h2>
+  <p class="lead">Compare common nonlinearities over the same input range. Choose an activation and move the input slider to inspect its numerical output.</p>
+  <div class="card">
+    <div class="lab-controls">
+      <label>Activation <select id="actType"><option value="sigmoid">Sigmoid</option><option value="relu">ReLU</option><option value="tanh">Tanh</option><option value="step">Step</option><option value="linear">Linear</option></select></label>
+      <label>Input z <input id="actInput" type="range" min="-6" max="6" step="0.1" value="1"><output id="actVal">1.0</output></label>
+    </div>
+    <div class="chart-wrap"><canvas id="actChart" width="800" height="220" aria-label="Activation function plot"></canvas></div>
+    <div id="actOutput" class="lab-output" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- MODULE 7: FORWARD PROPAGATION -->
+<section id="forward" data-page="forward" class="page-view">
+  <h2>Module 7: Forward Propagation</h2>
+  <p class="lead">A small fully connected 2–2–1 network computes hidden activations and an output. Edit inputs to inspect every weighted sum and activation.</p>
+  <div class="card">
+    <div class="lab-controls">
+      <label>Input x₁ <input id="fx1" type="number" step="0.1" value="0.6"></label>
+      <label>Input x₂ <input id="fx2" type="number" step="0.1" value="0.9"></label>
+      <label>Hidden activation <select id="fhact"><option value="relu">ReLU</option><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option></select></label>
+    </div>
+    <div class="neuron-visual"><svg viewBox="0 0 620 210" role="img" aria-label="Two input neurons, two hidden neurons and one output neuron"><g class="wire"><path d="M72 52 295 55M72 52 295 155M72 158 295 55M72 158 295 155M325 55 535 105M325 155 535 105"/></g><g class="neuron-node"><circle cx="72" cy="52" r="23"/><text x="72" y="58">x₁</text><circle cx="72" cy="158" r="23"/><text x="72" y="164">x₂</text></g><g class="neuron-node"><circle cx="310" cy="55" r="26"/><text x="310" y="61">h₁</text><circle cx="310" cy="155" r="26"/><text x="310" y="161">h₂</text></g><g class="neuron-node output-node"><circle cx="545" cy="105" r="28"/><text x="545" y="111">ŷ</text></g><text class="diagram-label" x="70" y="205">INPUT</text><text class="diagram-label" x="280" y="205">HIDDEN LAYER</text><text class="diagram-label" x="520" y="205">OUTPUT</text></svg></div>
+    <div id="forwardOut" class="lab-output" aria-live="polite"></div>
+    <p style="margin-top:12px">For each layer: z⁽ˡ⁾ = W⁽ˡ⁾a⁽ˡ⁻¹⁾ + b⁽ˡ⁾, then a⁽ˡ⁾ = φ⁽ˡ⁾(z⁽ˡ⁾). The output layer uses sigmoid for a probability-like value.</p>
+  </div>
+</section>
+
+<!-- ANN LAB -->
+<section id="ann" data-page="ann" class="page-view">
+  <span class="eyebrow"><span class="eyebrow-dot"></span> NEURAL NETWORK PLAYGROUND</span>
+  <h2 style="margin-top:10px">Artificial Neural Network Lab</h2>
+  <p class="lead">Explore a fully connected feed-forward neural network. Change three input signals and the hidden-layer activation, then run a live forward pass to see how information travels through neurons and produces two outputs.</p>
+  <div class="card" style="margin-top:20px">
+    <div class="lab-controls">
+      <label>Input x₁ <input id="annX1" type="number" step="0.1" value="0.8"></label>
+      <label>Input x₂ <input id="annX2" type="number" step="0.1" value="0.3"></label>
+      <label>Input x₃ <input id="annX3" type="number" step="0.1" value="0.6"></label>
+      <label>Hidden activation <select id="annAct"><option value="relu">ReLU</option><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option></select></label>
+      <button class="btn" id="annRun">▶ Run neural network</button>
+      <button class="btn alt" id="annReset">Reset inputs</button>
+    </div>
+    <svg id="annDiagram" class="ann-visual" viewBox="0 0 760 330" role="img" aria-label="Artificial neural network with three input neurons, four hidden neurons and two output neurons"></svg>
+    <div id="annResult" class="lab-output" aria-live="polite">Press Run neural network to calculate activations layer by layer.</div>
+    <div class="training-visual card"><div class="training-flow"><span>Input layer · 3 neurons</span><b>→</b><span>Hidden layer · 4 neurons</span><b>→</b><span>Output layer · 2 neurons</span></div><p>Each connection carries a weight. Every neuron computes a weighted sum plus bias, then applies an activation function. This demo uses fixed illustrative weights so you can focus on the forward-pass process.</p></div>
+    <p style="margin-top:16px"><a class="sim-action" href="#/training">Continue to backpropagation &amp; network training →</a></p>
+  </div>
+</section>
+
+<!-- MODULE 8: TRAINING -->
+<section id="training" data-page="training" class="page-view">
+  <h2>Module 8: Backpropagation, Training &amp; Loss</h2>
+  <p class="lead">Train a 2–4–1 sigmoid network on the XOR dataset using backpropagation and gradient descent. Watch binary cross-entropy loss decrease and inspect training accuracy. This is a real numerical training loop implemented in JavaScript.</p>
+  <div class="card">
+    <div class="lab-controls">
+      <label>Learning rate <input id="lr" type="number" min="0.001" max="2" step="0.01" value="0.5"></label>
+      <label>Epochs <input id="epochs" type="number" min="1" max="10000" step="100" value="2000"></label>
+      <button class="btn" id="trainBtn">▶ Train network</button>
+      <button class="btn alt" id="resetNet">Reset weights</button>
+    </div>
+    <div class="stats"><span id="lossStat">Loss: —</span><span id="accStat">Accuracy: —</span><span id="epochStat">Epoch: 0</span></div>
+    <div class="training-visual card"><div class="training-flow"><span>Predictions</span><b>→</b><span>Loss function</span><b>→</b><span>Gradients</span><b>→</b><span>Weight updates</span><b>↺</b></div><p>Backpropagation sends error information backward through the network so the weights can be adjusted.</p></div>
+    <div class="chart-wrap" style="margin-top:14px"><canvas id="lossChart" width="800" height="220" aria-label="Training loss curve"></canvas></div>
+    <div id="trainDetails" class="lab-output" aria-live="polite">Press Train network to run backpropagation.</div>
+    <p style="margin-top:12px">For output δ = ŷ − y (sigmoid + binary cross-entropy). Hidden deltas use the chain rule: δʰⱼ = (Σₖwⱼₖδₖ) aʰⱼ(1−aʰⱼ). Parameters update by θ ← θ − η∇θL. The plotted loss is the mean binary cross-entropy on this small training set; evaluate on separate data before making generalisation claims.</p>
+  </div>
+</section>
+
+<!-- EXPERIMENTS -->
+<section id="experiments" data-page="experiments" class="page-view">
+  <h2>Experiments &amp; Performance</h2>
+  <p class="lead">Measured live in your browser on the maze from Module 1 (click New maze in Module 1 to change it).</p>
+  <div class="row"><button class="btn" id="expBtn">Run experiments</button></div>
+  <div class="card">
+    <h3>Search algorithms on the same maze</h3>
+    <table>
+      <thead><tr><th>Algorithm</th><th>Nodes expanded</th><th>Path length</th><th>Expanded (visual)</th></tr></thead>
+      <tbody id="expTable"><tr><td colspan="4">Press “Run experiments”.</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Minimax on an empty Tic-Tac-Toe board</h3>
+    <table>
+      <thead><tr><th>Version</th><th>States evaluated</th><th>Visual</th></tr></thead>
+      <tbody id="mmTable"><tr><td colspan="3">Press “Run experiments”.</td></tr></tbody>
+    </table>
+    <p id="mmNote" style="margin-top:12px"></p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" data-page="about" class="page-view">
+  <h2>About the Creator</h2>
+  <p class="lead">The person and purpose behind AI Lab Studio.</p>
+  <div class="contact-stack">
+    <div class="card"><h3>Rahab Asif</h3><p><b style="color:var(--text)">AI Engineer · AI Entrepreneur</b></p>
+      <p>BS Artificial Intelligence, Bahauddin Zakariya University, Multan.</p>
+      <p style="margin-top:12px">AI Lab Studio is an interactive learning environment that makes intelligent algorithms observable, testable and explainable. Each laboratory exposes the inputs, decision process and measurable outputs behind its result.</p>
+      <div class="social" style="margin-top:16px"><a href="https://github.com/rahabasif-ai" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/rahab-asif-026a80433" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:rahabasif789@gmail.com">Email</a></div>
+    </div>
+    <div class="card"><h3>Let's connect &amp; build together</h3><p>Complete the form to prepare an email in your mail application. No message is sent automatically.</p>
+      <form id="contactForm" style="margin-top:14px" novalidate>
+        <label for="cname">Your name</label><input type="text" id="cname" name="name" autocomplete="name" required minlength="2" placeholder="Your name">
+        <label for="cemail">Your email</label><input type="email" id="cemail" name="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="cmsg">Your message</label><textarea id="cmsg" name="message" rows="4" required minlength="10" placeholder="Write your message"></textarea>
+        <button class="btn" type="submit">Prepare email</button>
+        <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" data-page="contact" class="page-view">
+  <h2>Contact</h2>
+  <p class="lead">Choose a direct contact method or copy the email address.</p>
+  <div class="grid">
+    <div class="card"><h3>Email Rahab Asif</h3><p>Open your default email application with a new message.</p><p style="margin-top:12px"><a class="btn" href="mailto:rahabasif789@gmail.com">Send email</a></p><div class="contact-address"><strong id="emailText">rahabasif789@gmail.com</strong><button class="btn alt" id="copyEmail" type="button">Copy email</button></div><p id="copyStatus" role="status" aria-live="polite"></p></div>
+    <div class="card"><h3>Professional profiles</h3><div class="social"><a href="https://www.linkedin.com/in/rahab-asif-026a80433" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/rahabasif-ai" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
+  </div>
+</section>
+
+<footer>© 2026 Rahab Asif · AI Lab Studio</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const isLight = () => document.documentElement.dataset.theme === 'light';
+
+/* ---------- ROUTER ---------- */
+const pageViews = [...document.querySelectorAll('[data-page]')];
+const navLinks = [...document.querySelectorAll('#mainNav a')];
+const anchorMap = {labs:'labs', course:'course-content', how:'how-it-works'};
+function routeToPage(){
+  const raw = (location.hash || '#/home').replace(/^#\/?/, '');
+  const requested = raw.split(/[?&]/)[0] || 'home';
+  const anchor = anchorMap[requested];
+  const page = anchor ? 'home' : (pageViews.some(el => el.dataset.page === requested) ? requested : 'home');
+  pageViews.forEach(el => {
+    const active = el.dataset.page === page;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-hidden', String(!active));
+  });
+  navLinks.forEach(a => {
+    const target = a.getAttribute('href').replace(/^#\/?/, '').split(/[?&]/)[0];
+    if (target === requested) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  const nav = $('#mainNav'), menu = $('#menuBtn');
+  if (nav) nav.classList.remove('open');
+  if (menu) { menu.setAttribute('aria-expanded','false'); menu.setAttribute('aria-label','Open navigation'); }
+  if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({behavior:'smooth', block:'start'}));
+  else window.scrollTo({top:0, behavior:'auto'});
+  if (page === 'activation') setTimeout(drawActivation, 80);
+  if (page === 'forward') setTimeout(forwardDemo, 80);
+  if (page === 'ann') setTimeout(drawAnn, 80);
+}
+window.addEventListener('hashchange', routeToPage);
+routeToPage();
+const menuButton = $('#menuBtn');
+if (menuButton) menuButton.addEventListener('click', () => {
+  const nav = $('#mainNav'), open = nav.classList.toggle('open');
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+});
+
+/* ---------- THEME ---------- */
+const themeBtn = $('#themeBtn');
+try { const s = localStorage.getItem('theme'); if (s) document.documentElement.dataset.theme = s; } catch(e) {}
+function syncThemeBtn(){ const light = isLight(); themeBtn.innerHTML = `<span class="theme-icon" aria-hidden="true">${light ? '🌙' : '☀️'}</span><span id="themeLabel">${light ? 'Dark' : 'Light'}</span>`; themeBtn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme'); }
+syncThemeBtn();
+themeBtn.onclick = () => {
+  const t = isLight() ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch(e) {}
+  syncThemeBtn(); draw1(); drawRoute(); drawActivation(); drawLoss(); drawGraph(); drawAnn();
+};
+
+/* ---------- BACKGROUND: soft slow aurora with a faint dot grid that brightens near the cursor ---------- */
+const bg = $('#bg'), bctx = bg.getContext('2d');
+let W, H; const mouse = {x: -999, y: -999};
+function resizeBg(){ W = bg.width = innerWidth; H = bg.height = innerHeight; }
+resizeBg(); addEventListener('resize', resizeBg);
+addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999; });
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const blobs = [
+  {x:.18, y:.22, r:.50, c:'255,79,163', s:.00005, ph:0},
+  {x:.82, y:.18, r:.44, c:'0,212,255',  s:.00004, ph:2},
+  {x:.55, y:.88, r:.55, c:'255,212,59', s:.00003, ph:4},
+  {x:.08, y:.92, r:.38, c:'124,255,107',s:.00004, ph:1}
+];
+const GRID = 44;
+function bgLoop(now = 0){
+  bctx.clearRect(0,0,W,H);
+  const light = isLight();
+  const motion = reducedMotion.matches ? .3 : 1;
+  const a = light ? .5 : 1;
+  for (const b of blobs){
+    const x = (b.x + Math.sin(now*b.s*motion + b.ph)*.06) * W;
+    const y = (b.y + Math.cos(now*b.s*motion*1.3 + b.ph)*.05) * H;
+    const R = b.r * Math.max(W, H);
+    const g = bctx.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, `rgba(${b.c},${.10*a})`);
+    g.addColorStop(1, `rgba(${b.c},0)`);
+    bctx.fillStyle = g; bctx.fillRect(0, 0, W, H);
+  }
+  const dot = light ? '120,90,30' : '212,175,55';
+  for (let x = GRID/2; x < W; x += GRID){
+    for (let y = GRID/2; y < H; y += GRID){
+      const d = mouse.x > -100 ? Math.hypot(x-mouse.x, y-mouse.y) : 9999;
+      const k = Math.max(0, 1 - d/220);
+      bctx.fillStyle = `rgba(${dot},${.07 + k*.35})`;
+      bctx.fillRect(x-.8, y-.8, 1.6, 1.6);
+    }
+  }
+  requestAnimationFrame(bgLoop);
+}
+bgLoop();
+
+/* ---------- 3D SPHERE with drop-and-bounce animation ---------- */
+const sph = $('#sphere'), sctx = sph.getContext('2d');
+const SZ = 440; sph.width = SZ; sph.height = SZ;
+const SR = 120, SCX = SZ/2, SCY = SZ/2 - 10;
+const meridians = [], parallels = [];
+for (let m=0;m<12;m++){ const lon = m/12*Math.PI*2; const seg=[]; for (let k=0;k<=48;k++){ const lat = -Math.PI/2 + k/48*Math.PI; seg.push([Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon)]); } meridians.push(seg); }
+for (let l=-2;l<=2;l++){ const lat = l*Math.PI/6; const seg=[]; for (let k=0;k<=64;k++){ const lon=k/64*Math.PI*2; seg.push([Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon)]); } parallels.push(seg); }
+const SPHERE_COLS = ['#ff4fa3','#00d4ff','#ffd43b','#7cff6b'];
+const PHRASES = ['AI LAB', 'RAHAB AI LAB', 'THINK. BUILD. INTELLIGENCE.', 'FROM ALGORITHMS TO INTELLIGENCE'];
+const CYCLE = 9000, LIFT = 170;
+const FALL_END = 1500, TYPE_END = 4000, HOLD_END = 6400, SCATTER_END = 7800;
+const t0 = performance.now();
+let spawnedFor = -1, particles = [], arcs = [], lastArcAt = -1000;
+function bounceOut(t){ const n1=7.5625,d1=2.75; if(t<1/d1) return n1*t*t; if(t<2/d1) return n1*(t-=1.5/d1)*t+.75; if(t<2.5/d1) return n1*(t-=2.25/d1)*t+.9375; return n1*(t-=2.625/d1)*t+.984375; }
+function rot(p, ry, rx){
+  const [x,y,z] = p;
+  const x1 = x*Math.cos(ry) - z*Math.sin(ry), z1 = x*Math.sin(ry) + z*Math.cos(ry);
+  const y1 = y*Math.cos(rx) - z1*Math.sin(rx), z2 = y*Math.sin(rx) + z1*Math.cos(rx);
+  return {x:x1, y:y1, z:z2};
+}
+function spawnParticles(cy){
+  particles = [];
+  for (let i=0;i<90;i++){
+    const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*SR*.95, sp = 1.2 + Math.random()*3.2;
+    particles.push({x:SCX+Math.cos(a)*r, y:cy+Math.sin(a)*r, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, col:SPHERE_COLS[i%4], life:1, size:1.2+Math.random()*2.6});
+  }
+}
+function refreshArcs(now){
+  if (now - lastArcAt < 110) return;
+  lastArcAt = now;
+  arcs = Array.from({length:4}, () => ({
+    a: Math.random()*Math.PI*2, len: 55 + Math.random()*45,
+    col: SPHERE_COLS[Math.floor(Math.random()*4)],
+    seed: Array.from({length:7}, () => Math.random())
+  }));
+}
+function drawBolt(cy, b, alpha){
+  const sx = SCX + Math.cos(b.a)*SR, sy = cy + Math.sin(b.a)*SR;
+  sctx.save(); sctx.globalAlpha = alpha;
+  sctx.beginPath(); sctx.moveTo(sx, sy);
+  for (let k=1;k<=6;k++){
+    const t = k/6, j = (b.seed[k]-.5)*20;
+    sctx.lineTo(sx + Math.cos(b.a)*b.len*t - Math.sin(b.a)*j, sy + Math.sin(b.a)*b.len*t + Math.cos(b.a)*j);
+  }
+  sctx.strokeStyle = b.col; sctx.lineWidth = 1.8;
+  sctx.shadowColor = b.col; sctx.shadowBlur = 14;
+  sctx.stroke(); sctx.restore();
+}
+function drawSphere(now){
+  const cyc = Math.floor((now - t0) / CYCLE);
+  const L = (now - t0) % CYCLE;
+  const phrase = PHRASES[cyc % PHRASES.length];
+  sctx.clearRect(0,0,SZ,SZ);
+
+  // scatter: spawn the particle burst once per cycle
+  if (L >= HOLD_END && spawnedFor !== cyc){ spawnedFor = cyc; spawnParticles(SCY); }
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles){
+    p.x += p.vx; p.y += p.vy; p.vx *= .985; p.vy *= .985; p.life -= .012;
+    sctx.globalAlpha = Math.max(0, p.life);
+    sctx.fillStyle = p.col;
+    sctx.beginPath(); sctx.arc(p.x, p.y, p.size, 0, Math.PI*2); sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+
+  // sphere state: drop and bounce, hold, shrink away
+  let alpha = 1, scale = 1, drop = 0;
+  if (L < 250) alpha = L / 250;
+  if (L < FALL_END) drop = -(1 - bounceOut(L / FALL_END)) * LIFT;
+  else if (L < HOLD_END) drop = Math.sin(now*.0018) * 5;
+  else if (L < SCATTER_END){ const p = (L - HOLD_END)/(SCATTER_END - HOLD_END); alpha = 1 - p; scale = 1 - .35*p; }
+  else alpha = 0;
+  if (alpha <= 0){ requestAnimationFrame(drawSphere); return; }
+
+  const cy = SCY + drop;
+  const R = SR * scale;
+  // lightning and wireframe are visible only while the statement is being written
+  const light = L < TYPE_END ? 1 : (L < TYPE_END + 500 ? 1 - (L - TYPE_END)/500 : 0);
+  const lift = Math.max(0, -drop) / LIFT;
+
+  // floor shadow
+  sctx.save();
+  sctx.globalAlpha = alpha * .28 * (1 - lift);
+  sctx.fillStyle = '#ff4fa3';
+  sctx.beginPath(); sctx.ellipse(SCX, SCY + SR + 70, SR*.95, 10, 0, 0, Math.PI*2); sctx.fill();
+  sctx.restore();
+
+  // soft glow
+  const glow = sctx.createRadialGradient(SCX, cy, R*.5, SCX, cy, R*1.5);
+  glow.addColorStop(0, `rgba(255,79,163,${.28*alpha})`);
+  glow.addColorStop(1, 'rgba(0,212,255,0)');
+  sctx.fillStyle = glow; sctx.beginPath(); sctx.arc(SCX, cy, R*1.5, 0, Math.PI*2); sctx.fill();
+
+  sctx.save();
+  sctx.globalAlpha = alpha;
+  // solid core
+  const body = sctx.createRadialGradient(SCX - R*.35, cy - R*.4, R*.1, SCX, cy, R);
+  body.addColorStop(0, '#ffb3dc');
+  body.addColorStop(.5, '#ff4fa3');
+  body.addColorStop(.85, '#8a1d5c');
+  body.addColorStop(1, '#00d4ff');
+  sctx.fillStyle = body; sctx.beginPath(); sctx.arc(SCX, cy, R, 0, Math.PI*2); sctx.fill();
+  sctx.strokeStyle = 'rgba(255,255,255,.35)'; sctx.lineWidth = 1.2; sctx.stroke();
+
+  if (light > 0){
+    // wireframe, front-facing only
+    const ry = now*.0006, rx = .32 + Math.sin(now*.0003)*.08;
+    sctx.globalAlpha = alpha * light * .55;
+    sctx.strokeStyle = 'rgba(255,255,255,.7)'; sctx.lineWidth = .8;
+    const drawLine = seg => {
+      for (let k=0;k<seg.length-1;k++){
+        const a = rot(seg[k], ry, rx), b = rot(seg[k+1], ry, rx);
+        if (a.z < 0 || b.z < 0) continue;
+        sctx.beginPath(); sctx.moveTo(SCX + a.x*R, cy + a.y*R); sctx.lineTo(SCX + b.x*R, cy + b.y*R); sctx.stroke();
+      }
+    };
+    meridians.forEach(drawLine);
+    parallels.forEach(drawLine);
+    // a few lightning bolts around the sphere
+    refreshArcs(now);
+    arcs.forEach(b => drawBolt(cy, b, alpha * light));
+  }
+
+  // statement typed onto the sphere
+  sctx.globalAlpha = alpha;
+  const progress = Math.min(1, Math.max(0, (L - FALL_END) / (TYPE_END - FALL_END)));
+  const count = Math.floor(progress * phrase.length);
+  let shown = phrase.slice(0, count);
+  if (progress < 1 && Math.floor(now/250) % 2 === 0) shown += '|';
+  let size = 46;
+  sctx.font = `700 ${size}px Poppins, sans-serif`;
+  const w = sctx.measureText(phrase).width;
+  if (w > R*1.7) size = Math.max(12, Math.floor(size * R*1.7 / w));
+  sctx.font = `700 ${size}px Poppins, sans-serif`;
+  sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+  sctx.fillStyle = '#ffffff';
+  sctx.shadowColor = 'rgba(0,0,0,.45)'; sctx.shadowBlur = 8;
+  sctx.fillText(shown, SCX, cy);
+  sctx.shadowBlur = 0;
+  sctx.restore();
+
+  requestAnimationFrame(drawSphere);
+}
+requestAnimationFrame(drawSphere);
+
+/* ---------- HERO ROTATOR ---------- */
+const heroLines = ['Explore. Experiment. Understand.','See every decision unfold.','Turn AI theory into live discovery.','Trace the logic. Watch intelligence learn.'];
+let heroIndex = 0;
+setInterval(() => { const el = $('#heroRotator'); if (!el) return; heroIndex = (heroIndex+1) % heroLines.length; el.textContent = heroLines[heroIndex]; }, 3800);
+
+/* ---------- REVEAL ON SCROLL ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); }), {threshold: .12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- MODULE 1: SEARCH ---------- */
+const N = 25, CS = 20;
+const c1 = $('#c1'), x1 = c1.getContext('2d');
+c1.width = N*CS; c1.height = N*CS;
+let grid, S, G, order = [], path = [], shownV = 0, shownP = 0, timer1 = null;
+function newMaze(density = 0.28){
+  grid = Array.from({length: N}, () => Array.from({length: N}, () => Math.random() < density ? 1 : 0));
+  grid[0][0] = 0; grid[N-1][N-1] = 0;
+  S = {r: 0, c: 0}; G = {r: N-1, c: N-1};
+  clearRun();
+}
+function clearRun(){ clearInterval(timer1); order = []; path = []; shownV = 0; shownP = 0; draw1(); updStats1(); }
+function neighbors(r, c){
+  return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b]) => a>=0 && b>=0 && a<N && b<N && !grid[a][b]);
+}
+function searchGrid(alg){
+  const key = (r,c) => r*N+c, sk = key(S.r,S.c), gk = key(G.r,G.c);
+  const h = (r,c) => Math.abs(r-G.r) + Math.abs(c-G.c);
+  const parent = new Map(), order = [];
+  if (alg === 'BFS') {
+    const queue = [S]; let qi = 0; const seen = new Set([sk]);
+    while (qi < queue.length) {
+      const cur = queue[qi++], ck = key(cur.r,cur.c); order.push([cur.r,cur.c]);
+      if (ck === gk) break;
+      for (const [r,c] of neighbors(cur.r,cur.c)) {
+        const k = key(r,c);
+        if (!seen.has(k)) { seen.add(k); parent.set(k, ck); queue.push({r,c}); }
+      }
+    }
+  } else if (alg === 'DFS') {
+    const stack = [S], expanded = new Set();
+    while (stack.length) {
+      const cur = stack.pop(), ck = key(cur.r,cur.c);
+      if (expanded.has(ck)) continue;
+      expanded.add(ck); order.push([cur.r,cur.c]);
+      if (ck === gk) break;
+      for (const [r,c] of neighbors(cur.r,cur.c)) {
+        const k = key(r,c);
+        if (!expanded.has(k)) { parent.set(k, ck); stack.push({r,c}); }
+      }
+    }
+  } else {
+    const gs = new Map([[sk, 0]]), closed = new Set();
+    let open = [{k: sk, r: S.r, c: S.c, f: h(S.r,S.c)}];
+    while (open.length) {
+      open.sort((a,b) => a.f - b.f);
+      const cur = open.shift();
+      if (closed.has(cur.k)) continue;
+      closed.add(cur.k); order.push([cur.r,cur.c]);
+      if (cur.k === gk) break;
+      const g0 = gs.get(cur.k);
+      for (const [r,c] of neighbors(cur.r,cur.c)) {
+        const k = key(r,c);
+        if (closed.has(k)) continue;
+        const ng = g0 + 1;
+        if (ng < (gs.get(k) ?? Infinity)) { gs.set(k, ng); parent.set(k, cur.k); open.push({k, r, c, f: ng + h(r,c)}); }
+      }
+    }
+  }
+  const reached = order.some(([r,c]) => r === G.r && c === G.c);
+  let p = [];
+  if (reached) {
+    let k = gk;
+    while (k !== undefined) { p.unshift([Math.floor(k/N), k % N]); if (k === sk) break; k = parent.get(k); }
+  }
+  return {order, path: p};
+}
+function runSearch(){
+  clearInterval(timer1);
+  const res = searchGrid($('#alg').value);
+  order = res.order; path = res.path; shownV = 0; shownP = 0;
+  timer1 = setInterval(() => {
+    shownV = Math.min(order.length, shownV + +$('#speed').value);
+    if (shownV >= order.length) shownP = Math.min(path.length, shownP + 1);
+    draw1(); updStats1();
+    if (shownV >= order.length && shownP >= path.length) clearInterval(timer1);
+  }, 30);
+}
+function updStats1(){
+  $('#s1').textContent = `Nodes expanded: ${shownV}`;
+  $('#s2').textContent = `Path length: ${shownP > 0 && path.length ? path.length - 1 : '—'}`;
+  $('#s3').textContent = order.length === 0 ? 'Status: ready' :
+    shownV < order.length ? 'Status: searching…' : (path.length ? 'Status: path found' : 'Status: no path');
+}
+function draw1(){
+  x1.clearRect(0, 0, c1.width, c1.height);
+  const light = isLight();
+  const visited = new Set(order.slice(0, shownV).map(([r,c]) => r*N+c));
+  const lastFront = order.slice(Math.max(0, shownV-4), shownV).map(([r,c]) => r*N+c);
+  const onPath = new Set(path.slice(0, shownP).map(([r,c]) => r*N+c));
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const k = r*N+c; let col;
+    if (grid[r][c]) col = light ? '#3b3420' : '#2a2615';
+    else if (S.r===r && S.c===c) col = '#ff4fa3';
+    else if (G.r===r && G.c===c) col = '#ffd43b';
+    else if (onPath.has(k)) col = '#7cff6b';
+    else if (lastFront.includes(k)) col = '#ffffff';
+    else if (visited.has(k)) col = light ? 'rgba(0,150,190,.35)' : 'rgba(0,212,255,.3)';
+    else col = light ? '#ffffff' : '#141414';
+    x1.fillStyle = col;
+    x1.fillRect(c*CS+1, r*CS+1, CS-2, CS-2);
+  }
+}
+c1.onclick = e => {
+  const rect = c1.getBoundingClientRect(), sc = c1.width / rect.width;
+  const c = Math.floor((e.clientX-rect.left)*sc/CS), r = Math.floor((e.clientY-rect.top)*sc/CS);
+  if (r < 0 || c < 0 || r >= N || c >= N) return;
+  if ((r===S.r && c===S.c) || (r===G.r && c===G.c)) return;
+  grid[r][c] ^= 1; clearRun();
+};
+$('#runBtn').onclick = runSearch;
+$('#mazeBtn').onclick = () => newMaze();
+$('#resetBtn').onclick = clearRun;
+
+/* ---------- MODULE 2: ROUTE PLANNER ---------- */
+const places = [
+  {n:'Main Gate',x:80,y:230},{n:'Admin Block',x:200,y:120},{n:'Library',x:340,y:90},
+  {n:'CS Dept',x:340,y:230},{n:'Cafeteria',x:200,y:340},{n:'Lab Block',x:480,y:200},
+  {n:'Auditorium',x:480,y:60},{n:'Sports Ground',x:640,y:330},{n:'Hostel',x:650,y:150},{n:'Parking',x:500,y:380}
+];
+const edges = [
+  ['Main Gate','Admin Block'],['Main Gate','Cafeteria'],['Admin Block','Library'],['Admin Block','CS Dept'],
+  ['Library','Auditorium'],['Library','CS Dept'],['CS Dept','Lab Block'],['Cafeteria','CS Dept'],
+  ['Cafeteria','Parking'],['Parking','Sports Ground'],['Lab Block','Hostel'],['Lab Block','Auditorium'],
+  ['Hostel','Sports Ground'],['Auditorium','Hostel']
+];
+const idx = n => places.findIndex(p => p.n === n);
+const adj = places.map(() => []);
+edges.forEach(([a,b]) => {
+  const i = idx(a), j = idx(b), w = Math.hypot(places[i].x-places[j].x, places[i].y-places[j].y);
+  adj[i].push([j,w]); adj[j].push([i,w]);
+});
+const c2 = $('#c2'), x2 = c2.getContext('2d');
+c2.width = 800; c2.height = 460;
+let rS = 0, rT = 0, rOrder = [], rPath = [], rShown = 0, rPShown = 0, rDist = 0, timer2 = null;
+places.forEach(p => { $('#rs').add(new Option(p.n, p.n)); $('#rt').add(new Option(p.n, p.n)); });
+$('#rs').value = 'Main Gate'; $('#rt').value = 'Auditorium';
+function routeSearch(s, t, useH){
+  const g = places.map(() => Infinity), par = places.map(() => -1), closed = new Set(), order = [];
+  g[s] = 0; const open = [s];
+  const h = i => useH ? Math.hypot(places[i].x-places[t].x, places[i].y-places[t].y) : 0;
+  while (open.length) {
+    open.sort((a,b) => (g[a]+h(a)) - (g[b]+h(b)));
+    const cur = open.shift();
+    if (closed.has(cur)) continue;
+    closed.add(cur); order.push(cur);
+    if (cur === t) break;
+    for (const [nb,w] of adj[cur]) {
+      if (closed.has(nb)) continue;
+      const ng = g[cur] + w;
+      if (ng < g[nb]) { g[nb] = ng; par[nb] = cur; if (!open.includes(nb)) open.push(nb); }
+    }
+  }
+  const p = [];
+  if (g[t] < Infinity) { let k = t; while (k !== -1) { p.unshift(k); k = par[k]; } }
+  return {order, path: p, dist: g[t]};
+}
+function drawRoute(){
+  x2.clearRect(0, 0, c2.width, c2.height);
+  const light = isLight();
+  edges.forEach(([a,b]) => {
+    const p = places[idx(a)], q = places[idx(b)];
+    x2.strokeStyle = light ? '#d8cfb4' : '#2c2a1e'; x2.lineWidth = 3;
+    x2.beginPath(); x2.moveTo(p.x,p.y); x2.lineTo(q.x,q.y); x2.stroke();
+  });
+  for (let i = 0; i < rPShown-1; i++) {
+    const p = places[rPath[i]], q = places[rPath[i+1]];
+    x2.strokeStyle = '#7cff6b'; x2.lineWidth = 6;
+    x2.beginPath(); x2.moveTo(p.x,p.y); x2.lineTo(q.x,q.y); x2.stroke();
+  }
+  const seen = new Set(rOrder.slice(0, rShown));
+  places.forEach((p,i) => {
+    let col = seen.has(i) ? '#00d4ff' : (light ? '#a79c7a' : '#4a4530');
+    if (i === rS) col = '#ff4fa3';
+    if (i === rT) col = '#ffd43b';
+    x2.beginPath(); x2.arc(p.x, p.y, 14, 0, 7); x2.fillStyle = col; x2.fill();
+    x2.fillStyle = light ? '#17140c' : '#f4f1e8';
+    x2.font = '600 13px Poppins, sans-serif'; x2.textAlign = 'center';
+    x2.fillText(p.n, p.x, p.y - 22);
+  });
+}
+function updRoute(){
+  const done = rPShown >= rPath.length && rPath.length;
+  $('#rs1').textContent = `Places checked: ${rShown}`;
+  $('#rs2').textContent = `Route distance: ${done ? Math.round(rDist) + ' units' : '—'}`;
+  $('#rp').textContent = done ? rPath.map(i => places[i].n).join(' → ') : '';
+}
+function runRoute(){
+  clearInterval(timer2);
+  rS = idx($('#rs').value); rT = idx($('#rt').value);
+  if (rS === rT) { alert('Please choose two different places.'); return; }
+  const r = routeSearch(rS, rT, $('#ralg').value === 'astar');
+  rOrder = r.order; rPath = r.path; rDist = r.dist; rShown = 0; rPShown = 0;
+  timer2 = setInterval(() => {
+    rShown = Math.min(rOrder.length, rShown + 1);
+    if (rShown >= rOrder.length) rPShown = Math.min(rPath.length, rPShown + 1);
+    drawRoute(); updRoute();
+    if (rShown >= rOrder.length && rPShown >= rPath.length) clearInterval(timer2);
+  }, 350);
+}
+$('#routeBtn').onclick = runRoute;
+
+/* ---------- MODULE 3: EXPERT SYSTEM ---------- */
+const factsList = [
+  ['likes_math','I enjoy mathematics and logic'],
+  ['likes_programming','I enjoy programming'],
+  ['likes_design','I enjoy design and visuals'],
+  ['likes_people','I enjoy teamwork and communication']
+];
+const rules = [
+  {id:'R1', if:['likes_math','likes_programming'], then:'ai_path', text:'likes_math AND likes_programming → ai_path'},
+  {id:'R2', if:['likes_programming','likes_design'], then:'web_path', text:'likes_programming AND likes_design → web_path'},
+  {id:'R3', if:['likes_people','!likes_programming'], then:'business_path', text:'likes_people AND NOT likes_programming → business_path'},
+  {id:'R4', if:['ai_path','likes_design'], then:'genai_path', text:'ai_path AND likes_design → genai_path'},
+  {id:'R5', if:['ai_path'], then:'study_stats', text:'ai_path → study_stats'}
+];
+const conclusionLabels = {
+  ai_path:'AI / Machine Learning path', web_path:'Web / Game development path',
+  business_path:'Business & entrepreneurship path', genai_path:'Generative AI & creative tools',
+  study_stats:'Study probability & linear algebra first'
+};
+$('#facts').innerHTML = factsList.map(([k,label]) =>
+  `<label class="fact"><input type="checkbox" id="f_${k}" ${k==='likes_math'||k==='likes_programming'?'checked':''}> ${label}</label>`).join('');
+$('#rules').innerHTML = rules.map(r => `<div><b>${r.id}</b>: ${r.text}</div>`).join('');
+function infer(){
+  const facts = new Set(factsList.filter(([k]) => $('#f_'+k).checked).map(([k]) => k));
+  const fired = new Set(), trace = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const r of rules) {
+      if (fired.has(r.id)) continue;
+      const ok = r.if.every(c => c[0] === '!' ? !facts.has(c.slice(1)) : facts.has(c));
+      if (ok) { fired.add(r.id); facts.add(r.then); changed = true; trace.push(`${r.id} fired: ${r.text}`); }
+    }
+  }
+  if (!trace.length) trace.push('No rule fired yet. Tick more facts.');
+  $('#trace').innerHTML = trace.map(t => `<div>${t}</div>`).join('');
+  const recs = Object.keys(conclusionLabels).filter(k => facts.has(k));
+  $('#recs').innerHTML = recs.length ? recs.map(k => `<span class="tag">${conclusionLabels[k]}</span>`).join('') : '<p>No recommendation yet.</p>';
+}
+factsList.forEach(([k]) => $('#f_'+k).addEventListener('change', infer));
+infer();
+
+/* ---------- MODULE 4: GAME STUDIO ---------- */
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board = Array(9).fill(null), gameOver = false, nodes = 0, aiThinking = false, aiTimer = null;
+function winner(b){
+  for (const [a,c,d] of lines) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  return b.includes(null) ? null : 'D';
+}
+function mm(b, depth, isMax, a, bt, prune){
+  nodes++;
+  const w = winner(b);
+  if (w === 'O') return 10 - depth;
+  if (w === 'X') return depth - 10;
+  if (w === 'D') return 0;
+  let best = isMax ? -Infinity : Infinity;
+  for (let i = 0; i < 9; i++) {
+    if (b[i]) continue;
+    b[i] = isMax ? 'O' : 'X';
+    const v = mm(b, depth+1, !isMax, a, bt, prune);
+    b[i] = null;
+    if (isMax) { best = Math.max(best, v); a = Math.max(a, v); }
+    else { best = Math.min(best, v); bt = Math.min(bt, v); }
+    if (prune && a >= bt) break;
+  }
+  return best;
+}
+function aiMove(prune){
+  let bestV = -Infinity, bestI = -1;
+  nodes = 0;
+  for (let i = 0; i < 9; i++) {
+    if (board[i]) continue;
+    board[i] = 'O';
+    const v = mm(board, 1, false, -Infinity, Infinity, prune);
+    board[i] = null;
+    if (v > bestV) { bestV = v; bestI = i; }
+  }
+  return {i: bestI, nodes};
+}
+function drawBoard(){
+  $('#board').innerHTML = board.map((v,i) =>
+    `<button type="button" class="cell ${v==='X'?'x':v==='O'?'o':''}" data-i="${i}" aria-label="Square ${i+1}${v ? ': '+v : ', empty'}" ${v || gameOver || aiThinking ? 'disabled' : ''}>${v||''}</button>`).join('');
+  document.querySelectorAll('#board .cell').forEach(btn => btn.onclick = () => play(+btn.dataset.i));
+}
+function endCheck(){
+  const w = winner(board);
+  if (!w) return false;
+  gameOver = true;
+  $('#status').textContent = w === 'X' ? 'You win!' : w === 'O' ? 'The AI wins. Try again!' : 'Draw. Well played!';
+  return true;
+}
+function play(i){
+  if (gameOver || aiThinking || board[i]) return;
+  board[i] = 'X';
+  if (endCheck()) { drawBoard(); return; }
+  aiThinking = true;
+  drawBoard();
+  $('#status').textContent = 'AI is thinking…';
+  aiTimer = setTimeout(() => {
+    let mv;
+    if ($('#diff').value === 'easy') {
+      const empty = board.map((v,k) => v ? null : k).filter(k => k !== null);
+      mv = {i: empty[Math.floor(Math.random()*empty.length)], nodes: 0};
+    } else mv = aiMove($('#prune').checked);
+    if (mv.i >= 0) board[mv.i] = 'O';
+    aiThinking = false;
+    drawBoard();
+    $('#nodes').textContent = `AI nodes searched: ${mv.nodes}`;
+    if (!endCheck()) $('#status').textContent = 'Your turn: you are X';
+    else drawBoard();
+    aiTimer = null;
+  }, 350);
+}
+function newGame(){
+  clearTimeout(aiTimer); aiTimer = null; aiThinking = false;
+  board = Array(9).fill(null); gameOver = false;
+  $('#status').textContent = 'Your turn: you are X';
+  $('#nodes').textContent = 'AI nodes searched: 0';
+  drawBoard();
+}
+$('#newGame').onclick = newGame;
+drawBoard();
+
+/* ---------- LIVE GRAPH SEARCH ---------- */
+const graphNodes = [
+ {id:'A',x:90,y:145},{id:'B',x:230,y:65},{id:'C',x:230,y:225},
+ {id:'D',x:390,y:65},{id:'E',x:390,y:225},{id:'F',x:560,y:145},{id:'G',x:680,y:145}
+];
+const graphLinks = [['A','B',2],['A','C',3],['B','D',2],['B','E',4],['C','E',2],['D','F',3],['E','F',2],['F','G',2],['D','G',7]];
+const graphById = Object.fromEntries(graphNodes.map(n=>[n.id,n]));
+const graphAdj = Object.fromEntries(graphNodes.map(n=>[n.id,[]]));
+graphLinks.forEach(([a,b,w])=>{graphAdj[a].push({id:b,w});graphAdj[b].push({id:a,w});});
+let graphSequence=[], graphParents={}, graphCursor=0, graphTimer=null, graphFinalPath=[];
+function graphHeuristic(id){const p=graphById[id],g=graphById.G;return Math.hypot(p.x-g.x,p.y-g.y)/75;}
+function buildGraphSearch(alg){
+ const start='A',goal='G',parent={},order=[],seen=new Set([start]);
+ if(alg==='BFS'||alg==='DFS'){
+  const bag=[start];
+  while(bag.length){const cur=alg==='BFS'?bag.shift():bag.pop();order.push(cur);if(cur===goal)break;
+   const ns=graphAdj[cur].map(e=>e.id);if(alg==='DFS')ns.reverse();
+   ns.forEach(n=>{if(!seen.has(n)){seen.add(n);parent[n]=cur;bag.push(n);}});
+  }
+ }else{
+  const dist={A:0},closed=new Set(),open=['A'];
+  while(open.length){open.sort((a,b)=>(dist[a]+graphHeuristic(a))-(dist[b]+graphHeuristic(b)));const cur=open.shift();if(closed.has(cur))continue;closed.add(cur);order.push(cur);if(cur===goal)break;
+   graphAdj[cur].forEach(e=>{if(closed.has(e.id))return;const nd=dist[cur]+e.w;if(nd<(dist[e.id]??Infinity)){dist[e.id]=nd;parent[e.id]=cur;if(!open.includes(e.id))open.push(e.id);}});
+  }
+ }
+ const path=[];if(order.includes(goal)){let k=goal;while(k){path.unshift(k);k=parent[k];}}
+ return {order,parent,path};
+}
+function drawGraph(){
+ const svg=$('#graphStage');if(!svg)return;
+ const visited=new Set(graphSequence.slice(0,graphCursor));
+ const current=graphCursor?graphSequence[graphCursor-1]:null;
+ const pathSet=new Set(graphFinalPath);
+ let out='';
+ graphLinks.forEach(([a,b,w])=>{const p=graphById[a],q=graphById[b];const on=pathSet.has(a)&&pathSet.has(b)&&(graphFinalPath.indexOf(a)+1===graphFinalPath.indexOf(b)||graphFinalPath.indexOf(b)+1===graphFinalPath.indexOf(a));out+=`<line class="graph-edge ${on&&graphCursor>=graphSequence.length?'active':''}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/><text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2-9}" fill="var(--muted)" font-size="11" text-anchor="middle">${w}</text>`;});
+ graphNodes.forEach(n=>{const cls=['graph-node',visited.has(n.id)?'visited':'',current===n.id?'current':'',n.id==='G'?'goal':''].join(' ');out+=`<g class="${cls}"><circle cx="${n.x}" cy="${n.y}" r="22"/><text x="${n.x}" y="${n.y}">${n.id}</text></g>`;});
+ svg.innerHTML=out;
+ $('#graphCurrent').textContent=current||'—';$('#graphCount').textContent=String(graphCursor);$('#graphOrder').textContent=graphSequence.slice(0,graphCursor).join(' → ')||'Not started';$('#graphPath').textContent=graphCursor>=graphSequence.length&&graphFinalPath.length?graphFinalPath.join(' → '):'—';
+}
+function resetGraph(){clearInterval(graphTimer);graphTimer=null;graphSequence=[];graphParents={};graphCursor=0;graphFinalPath=[];drawGraph();$('#graphExplain').textContent='Ready. Start at A and search for the goal G.';}
+function prepareGraph(){const r=buildGraphSearch($('#graphAlg').value);graphSequence=r.order;graphParents=r.parent;graphFinalPath=r.path;}
+function stepGraph(){
+ if(!graphSequence.length) prepareGraph();
+ if(graphCursor<graphSequence.length){
+  graphCursor++;drawGraph();
+  const alg=$('#graphAlg').value,cur=graphSequence[graphCursor-1];
+  $('#graphExplain').textContent=`${alg}: expanded node ${cur}. ${cur==='G'?'Goal reached! The highlighted route is the solution.':`Explored ${graphCursor} of ${graphSequence.length} nodes in this run.`}`;
+ }
+ if(graphCursor>=graphSequence.length&&graphTimer){clearInterval(graphTimer);graphTimer=null;}
+}
+function runGraph(){resetGraph();prepareGraph();graphTimer=setInterval(()=>stepGraph(),650);}
+$('#graphRun')?.addEventListener('click',runGraph);
+$('#graphStep')?.addEventListener('click',()=>{stepGraph();});
+$('#graphReset')?.addEventListener('click',resetGraph);
+document.querySelectorAll('[data-graph-alg]').forEach(btn=>btn.addEventListener('click',()=>{
+  $('#graphAlg').value=btn.dataset.graphAlg;
+  location.hash='#/how';
+  setTimeout(()=>{resetGraph();$('#graphLab').scrollIntoView({behavior:'smooth',block:'center'});runGraph();},100);
+}));
+drawGraph();
+
+/* ---------- ACTIVATION PLOT ---------- */
+function activationValue(kind,z){if(kind==='sigmoid')return 1/(1+Math.exp(-z));if(kind==='relu')return Math.max(0,z);if(kind==='tanh')return Math.tanh(z);if(kind==='step')return z>=0?1:0;return z;}
+function drawActivation(){
+ const c=$('#actChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,pad=34,kind=$('#actType').value,z=Number($('#actInput').value);
+ ctx.clearRect(0,0,w,h);const ymin=kind==='relu'||kind==='linear'?-6:-1.2,ymax=kind==='relu'||kind==='linear'?6:1.2;
+ const X=x=>pad+(x+6)/12*(w-2*pad),Y=y=>h-pad-(y-ymin)/(ymax-ymin)*(h-2*pad);
+ ctx.strokeStyle='rgba(160,150,120,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,Y(0));ctx.lineTo(w-pad,Y(0));ctx.moveTo(X(0),pad);ctx.lineTo(X(0),h-pad);ctx.stroke();
+ ctx.strokeStyle='#d4af37';ctx.lineWidth=3.5;ctx.beginPath();for(let i=0;i<=240;i++){const x=-6+i/20,y=activationValue(kind,x);if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}ctx.stroke();
+ const val=activationValue(kind,z);ctx.fillStyle='#ff4fa3';ctx.beginPath();ctx.arc(X(z),Y(val),7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=isLight()?'#3a3424':'#d9d4c0';ctx.font='12px Poppins';ctx.fillText('z',w-pad-8,Y(0)-8);ctx.fillText('output',X(0)+8,pad+10);
+ $('#actVal').textContent=z.toFixed(1);$('#actOutput').innerHTML=`<b>${kind.toUpperCase()}</b><br>Input z = <strong>${z.toFixed(2)}</strong><br>Output φ(z) = <strong class="nn-value">${val.toFixed(4)}</strong>`;
+}
+$('#actType')?.addEventListener('change',drawActivation);$('#actInput')?.addEventListener('input',drawActivation);
+
+/* ---------- PERCEPTRON ---------- */
+function updatePerceptron(){
+ const x1v=Number($('#px1').value)||0,x2v=Number($('#px2').value)||0,w1=Number($('#pw1').value)||0,w2=Number($('#pw2').value)||0,b=Number($('#pb').value)||0,kind=$('#pact').value;
+ const z=x1v*w1+x2v*w2+b,a=activationValue(kind,z);
+ $('#pout').innerHTML=`<b>Live neuron calculation</b><br>Weighted input: z = (x₁ × w₁) + (x₂ × w₂) + b<br>z = (${x1v.toFixed(2)} × ${w1.toFixed(2)}) + (${x2v.toFixed(2)} × ${w2.toFixed(2)}) + (${b.toFixed(2)}) = <strong>${z.toFixed(4)}</strong><br>Activation: ${kind}<br><span class="nn-value">Neuron output a = ${a.toFixed(4)}</span>`;
+}
+['px1','px2','pw1','pw2','pb','pact'].forEach(id=>$('#'+id)?.addEventListener('input',updatePerceptron));updatePerceptron();
+
+/* ---------- FORWARD PROPAGATION ---------- */
+function forwardDemo(){
+ const x1v=Number($('#fx1').value)||0,x2v=Number($('#fx2').value)||0,act=$('#fhact').value;
+ const fn=z=>activationValue(act,z),z1=.7*x1v-.4*x2v+.2,z2=-.3*x1v+.8*x2v-.1,h1=fn(z1),h2=fn(z2),zo=1.1*h1-.7*h2+.15,y=activationValue('sigmoid',zo);
+ $('#forwardOut').innerHTML=`<b>Layer-by-layer calculation</b><br>Hidden neuron 1: z₁ = 0.7(${x1v.toFixed(2)}) − 0.4(${x2v.toFixed(2)}) + 0.2 = <strong>${z1.toFixed(3)}</strong>; a₁ = ${h1.toFixed(4)}<br>Hidden neuron 2: z₂ = −0.3(${x1v.toFixed(2)}) + 0.8(${x2v.toFixed(2)}) − 0.1 = <strong>${z2.toFixed(3)}</strong>; a₂ = ${h2.toFixed(4)}<br>Output: z₃ = 1.1(${h1.toFixed(3)}) − 0.7(${h2.toFixed(3)}) + 0.15 = ${zo.toFixed(3)}<br><b>Final sigmoid output: <span class="nn-value">${y.toFixed(4)}</span></b>`;
+}
+['fx1','fx2','fhact'].forEach(id=>$('#'+id)?.addEventListener('input',forwardDemo));forwardDemo();drawActivation();
+
+/* ---------- ANN LAB ---------- */
+const annWeights1=[[.5,-.3,.8],[-.4,.7,.2],[.6,.1,-.5],[.2,.4,.3]],annBias1=[.1,-.2,.05,.15],annWeights2=[[.7,-.5,.4,.2],[-.3,.6,.5,-.4]],annBias2=[.1,-.1];
+function drawAnn(active=[]){
+ const svg=$('#annDiagram');if(!svg)return;const xs=[100,330,590],layers=[[90,165,240],[55,125,195,265],[115,225]],edges=[],nodes=[];
+ layers[0].forEach((y,i)=>layers[1].forEach((yy,j)=>edges.push(`<line class="ann-edge ${active.includes(`i${i}h${j}`)?'signal':''}" x1="100" y1="${y}" x2="330" y2="${yy}"/>`)));
+ layers[1].forEach((y,i)=>layers[2].forEach((yy,j)=>edges.push(`<line class="ann-edge ${active.includes(`h${i}o${j}`)?'signal':''}" x1="330" y1="${y}" x2="590" y2="${yy}"/>`)));
+ [['INPUT',100],['HIDDEN LAYER',330],['OUTPUT',590]].forEach(([t,x])=>nodes.push(`<text x="${x}" y="315" fill="var(--muted)" font-size="12" font-weight="600" text-anchor="middle">${t}</text>`));
+ layers.forEach((ys,l)=>ys.forEach((y,i)=>{const x=xs[l],fired=active.includes(`n${l}${i}`);nodes.push(`<g class="ann-neuron ${fired?'fired':''}"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y}">${l===0?'x'+(i+1):l===1?'h'+(i+1):'y'+(i+1)}</text></g>`);}));
+ svg.innerHTML=edges.join('')+nodes.join('');
+}
+function runAnn(){
+ const x=[Number($('#annX1').value)||0,Number($('#annX2').value)||0,Number($('#annX3').value)||0],kind=$('#annAct').value,fn=z=>activationValue(kind,z);
+ const h=annWeights1.map((row,i)=>fn(row.reduce((sum,w,j)=>sum+w*x[j],annBias1[i]))),out=annWeights2.map((row,i)=>activationValue('sigmoid',row.reduce((sum,w,j)=>sum+w*h[j],annBias2[i])));
+ drawAnn(['n00','n01','n02']);setTimeout(()=>drawAnn(['n10','n11','n12','n13']),280);setTimeout(()=>drawAnn(['n20','n21']),560);
+ $('#annResult').innerHTML=`<b>Forward-pass results</b><br>Input layer: [${x.map(v=>v.toFixed(2)).join(', ')}]<br>Hidden layer (${kind}): [${h.map(v=>v.toFixed(4)).join(', ')}]<br>Output layer (sigmoid): [${out.map(v=>v.toFixed(4)).join(', ')}]<br><span class="nn-value">The network has calculated two output activations.</span>`;
+}
+$('#annRun')?.addEventListener('click',runAnn);
+$('#annReset')?.addEventListener('click',()=>{$('#annX1').value=.8;$('#annX2').value=.3;$('#annX3').value=.6;$('#annAct').value='relu';drawAnn();$('#annResult').textContent='Inputs reset. Press Run neural network to calculate again.';});
+drawAnn();
+
+/* ---------- XOR BACKPROPAGATION ---------- */
+const xorData=[{x:[0,0],y:0},{x:[0,1],y:1},{x:[1,0],y:1},{x:[1,1],y:0}];
+let net=null,lossHistory=[];
+function sigmoid(z){return 1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));}
+function resetNetwork(){net={w1:[[.2,-.3],[.4,.1],[-.5,.2],[.3,.6]],b1:[.1,-.1,.05,.2],w2:[.4,-.3,.2,.5],b2:-.1};lossHistory=[];$('#lossStat').textContent='Loss: —';$('#accStat').textContent='Accuracy: —';$('#epochStat').textContent='Epoch: 0';$('#trainDetails').textContent='Weights reset. Press Train network to begin.';drawLoss();}
+function netPredict(x){const h=net.w1.map((row,i)=>sigmoid(row[0]*x[0]+row[1]*x[1]+net.b1[i]));const y=sigmoid(h.reduce((a,v,i)=>a+v*net.w2[i],net.b2));return {h,y};}
+function netLoss(){return xorData.reduce((sum,d)=>{const y=netPredict(d.x).y;return sum-(d.y*Math.log(y+1e-9)+(1-d.y)*Math.log(1-y+1e-9));},0)/4;}
+function drawLoss(){const c=$('#lossChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='rgba(160,150,120,.35)';ctx.beginPath();ctx.moveTo(40,12);ctx.lineTo(40,h-30);ctx.lineTo(w-10,h-30);ctx.stroke();ctx.fillStyle=isLight()?'#5d5640':'#b9b29a';ctx.font='12px Poppins';ctx.fillText('Loss',8,18);if(lossHistory.length<2)return;const max=Math.max(...lossHistory),min=Math.min(...lossHistory),span=Math.max(.001,max-min);ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.beginPath();lossHistory.forEach((v,i)=>{const x=40+i/(lossHistory.length-1)*(w-55),y=12+(max-v)/span*(h-48);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
+function trainNetwork(){
+ resetNetwork();let lr=Math.max(.001,Math.min(2,Number($('#lr').value)||.5)),epochs=Math.max(1,Math.min(10000,Number($('#epochs').value)||2000));
+ for(let ep=0;ep<epochs;ep++){
+  const gw1=net.w1.map(()=>[0,0]),gb1=[0,0,0,0],gw2=[0,0,0,0];let gb2=0;
+  xorData.forEach(d=>{const {h,y}=netPredict(d.x),delta=y-d.y;gb2+=delta;h.forEach((v,i)=>{gw2[i]+=delta*v;const dh=delta*net.w2[i]*v*(1-v);gb1[i]+=dh;gw1[i][0]+=dh*d.x[0];gw1[i][1]+=dh*d.x[1];});});
+  const scale=1/4;net.w1.forEach((row,i)=>{row[0]-=lr*gw1[i][0]*scale;row[1]-=lr*gw1[i][1]*scale;net.b1[i]-=lr*gb1[i]*scale;net.w2[i]-=lr*gw2[i]*scale;});net.b2-=lr*gb2*scale;
+  if(ep%Math.max(1,Math.floor(epochs/180))===0||ep===epochs-1)lossHistory.push(netLoss());
+ }
+ const loss=netLoss(),acc=xorData.filter(d=>(netPredict(d.x).y>=.5?1:0)===d.y).length/4*100;
+ $('#lossStat').textContent='Loss: '+loss.toFixed(4);$('#accStat').textContent='Accuracy: '+acc.toFixed(0)+'%';$('#epochStat').textContent='Epoch: '+epochs;
+ $('#trainDetails').innerHTML=xorData.map(d=>{const p=netPredict(d.x).y;return `Input [${d.x.join(', ')}] → target ${d.y}, prediction <b>${p.toFixed(4)}</b> (class ${p>=.5?1:0})`;}).join('<br>');
+ drawLoss();
+}
+$('#trainBtn')?.addEventListener('click',trainNetwork);
+$('#resetNet')?.addEventListener('click',resetNetwork);
+resetNetwork();
+
+/* ---------- EXPERIMENTS ---------- */
+$('#expBtn').onclick = () => {
+  const rows = ['BFS','DFS','A*'].map(alg => {
+    const r = searchGrid(alg);
+    return {alg, expanded: r.order.length, len: r.path.length ? r.path.length - 1 : 'No path'};
+  });
+  const maxE = Math.max(...rows.map(r => r.expanded));
+  $('#expTable').innerHTML = rows.map(r =>
+    `<tr><td>${r.alg}</td><td>${r.expanded}</td><td>${r.len}</td><td><div class="bar" style="width:${Math.max(4, r.expanded/maxE*100)}%"></div></td></tr>`).join('');
+  const empty = Array(9).fill(null);
+  nodes = 0; mm(empty, 0, true, -Infinity, Infinity, false); const noPrune = nodes;
+  nodes = 0; mm(empty.slice(), 0, true, -Infinity, Infinity, true); const withPrune = nodes;
+  const reduction = Math.round((1 - withPrune/noPrune) * 100);
+  $('#mmTable').innerHTML = `
+    <tr><td>Plain Minimax</td><td>${noPrune.toLocaleString()}</td><td><div class="bar" style="width:100%"></div></td></tr>
+    <tr><td>Minimax + alpha-beta</td><td>${withPrune.toLocaleString()}</td><td><div class="bar green" style="width:${Math.max(2, withPrune/noPrune*100)}%"></div></td></tr>`;
+  $('#mmNote').textContent = `Alpha-beta checked ${reduction}% fewer states while choosing the same optimal moves.`;
+};
+
+/* ---------- CONTACT ---------- */
+const contactForm = $('#contactForm');
+if (contactForm) contactForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = $('#cname')?.value.trim() || '';
+  const email = $('#cemail')?.value.trim() || '';
+  const message = $('#cmsg')?.value.trim() || '';
+  const status = $('#formMessage');
+  if (!name || !email || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (status) { status.textContent = 'Please enter your name, a valid email address and a message.'; status.className = 'form-message error'; }
+    return;
+  }
+  if (status) { status.textContent = 'Opening your email app to send this message…'; status.className = 'form-message success'; }
+  const subject = encodeURIComponent('Website enquiry from ' + name);
+  const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
+  window.location.href = 'mailto:rahabasif789@gmail.com?subject=' + subject + '&body=' + body;
+});
+const copyEmailButton = $('#copyEmail');
+if (copyEmailButton) copyEmailButton.addEventListener('click', async () => {
+  const value = $('#emailText')?.textContent.trim() || 'rahabasif789@gmail.com';
+  const status = $('#copyStatus');
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
+    else {
+      const helper = document.createElement('textarea'); helper.value = value;
+      helper.style.position = 'fixed'; helper.style.opacity = '0'; document.body.appendChild(helper);
+      helper.select(); document.execCommand('copy'); helper.remove();
+    }
+    if (status) status.textContent = 'Email address copied.';
+  } catch (e) { if (status) status.textContent = 'Please copy the email address manually: ' + value; }
+});
+
+/* ---------- INIT ---------- */
+newMaze();
+drawRoute(); updRoute();
+</script>
+</body>
+</html>
